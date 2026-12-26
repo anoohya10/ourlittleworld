@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory Wall</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Georgia, serif;
+            background: #fff4f6;
+            color: #633e4b;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* FLOATING BACKGROUND HEARTS */
+
+        .floating-heart {
+            position: absolute;
+            top: -30px;
+            color: #e8a0b5;
+            opacity: 0.65;
+            pointer-events: none;
+            z-index: 1;
+            animation: heartFall linear forwards;
+        }
+
+        @keyframes heartFall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0;
+            }
+
+            15% {
+                opacity: 0.7;
+            }
+
+            85% {
+                opacity: 0.6;
+            }
+
+            100% {
+                transform: translateY(110vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Keep your main heart and text above the floating hearts */
+
+        .heart-title,
+        .heart-grid,
+        .intro-caption {
+            position: relative;
+            z-index: 2;
+        }
+
+        header {
+            text-align: center;
+            padding: 55px 20px 25px;
+        }
+
+        .eyebrow {
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            letter-spacing: 4px;
+            color: #bd8294;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            font-size: clamp(32px, 6vw, 55px);
+            font-weight: normal;
+            color: #9c526d;
+        }
+
+        .subtitle {
+            margin-top: 12px;
+            font-size: 15px;
+            color: #a77b89;
+            font-style: italic;
+        }
+
+        /* HEART INTRO */
+
+        .heart-intro {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: #fff0f4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            overflow: scroll;
+            transition: opacity 1.2s ease, visibility 1.2s ease;
+        }
+
+        .heart-intro.hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .heart-title {
+            position: absolute;
+            top: 8%;
+            text-align: center;
+            font-size: clamp(20px, 4vw, 30px);
+            color: #a65370;
+            font-style: italic;
+        }
+
+        .heart-grid {
+            margin-top: 70%;
+            width: min(50vw, 800px);
+            aspect-ratio: 1;
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            grid-template-rows: repeat(7, 1fr);
+            gap: 5px;
+            padding: 10px;
+        }
+
+        .heart-photo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border: 3px solid white;
+            border-radius: 7px;
+            box-shadow: 0 3px 12px #b77b8b55;
+            opacity: 0;
+            transform: scale(0.2);
+            animation: photoAppear 0.65s ease forwards;
+        }
+
+        @keyframes photoAppear {
+            0% {
+                opacity: 0;
+                transform: scale(0.2) rotate(-15deg);
+            }
+
+            70% {
+                transform: scale(1.12) rotate(4deg);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1) rotate(0);
+            }
+        }
+
+        .intro-caption {
+            position: absolute;
+            bottom: 7%;
+            color: #b4778a;
+            font-style: italic;
+            font-size: 14px;
+            letter-spacing: 1px;
+        }
+
+        /* MEMORY WALL */
+
+        .memory-wall {
+            max-width: 1100px;
+            margin: 35px auto 80px;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 35px;
+        }
+
+        .polaroid {
+            background: white;
+            padding: 12px 12px 25px;
+            box-shadow: 0 8px 25px #a76d7d25;
+            transform: rotate(var(--rotation));
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            cursor: pointer;
+            animation: float 5s ease-in-out infinite;
+        }
+
+        .polaroid:nth-child(even) {
+            animation-delay: -2s;
+        }
+
+        .polaroid:hover {
+            transform: rotate(0deg) translateY(-10px) scale(1.04);
+            box-shadow: 0 15px 35px #a76d7d45;
+            z-index: 2;
+        }
+
+        .polaroid img {
+            width: 100%;
+            height: 240px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .polaroid p {
+            text-align: center;
+            padding-top: 17px;
+            font-size: 15px;
+            color: #956174;
+            font-style: italic;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                translate: 0 0;
+            }
+
+            50% {
+                translate: 0 -8px;
+            }
+        }
+
+        /* PHOTO POPUP */
+
+        .photo-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            background: #24141dcc;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .photo-modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            max-width: 90%;
+            max-height: 85vh;
+            background: white;
+            padding: 12px 12px 25px;
+            border-radius: 5px;
+            animation: zoomIn 0.3s ease;
+        }
+
+        .modal-content img {
+            display: block;
+            max-width: 100%;
+            max-height: 70vh;
+            object-fit: contain;
+        }
+
+        .modal-content p {
+            text-align: center;
+            padding-top: 15px;
+            color: #956174;
+            font-style: italic;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 25px;
+            right: 30px;
+            color: white;
+            font-size: 35px;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        @keyframes zoomIn {
+            from {
+                transform: scale(0.7);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .back-link {
+            display: block;
+            width: fit-content;
+            margin: 0 auto 50px;
+            color: #a65370;
+            text-decoration: none;
+            border-bottom: 1px solid #d9a4b4;
+            padding-bottom: 5px;
+        }
+
+        .back-link:hover {
+            color: #71354c;
+        }
+
+        @media (max-width: 700px) {
+            .memory-wall {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 22px;
+                padding: 15px;
+            }
+
+            .polaroid img {
+                height: 180px;
+            }
+
+            .heart-grid {
+                gap: 3px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .memory-wall {
+                grid-template-columns: 1fr;
+                max-width: 320px;
+            }
+
+            .polaroid img {
+                height: 260px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+        /* OUR LITTLE CINEMA */
+
+        .little-cinema {
+            padding: 100px 7%;
+            background:
+                radial-gradient(ellipse at top, #542638, #1b1019 75%);
+            color: #fff0f4;
+            text-align: center;
+            min-height: 100vh;
+        }
+
+        .cinema-heading {
+            margin-bottom: 55px;
+        }
+
+        .cinema-eyebrow {
+            color: #e9a9bd;
+            letter-spacing: 5px;
+            font-size: 11px;
+        }
+
+        .cinema-heading h1 {
+            font-family: Georgia, serif;
+            font-size: clamp(36px, 6vw, 65px);
+            font-weight: 400;
+            margin: 18px 0;
+            color: #ffe1e9;
+        }
+
+        .cinema-subtitle {
+            color: #d6b8c2;
+            font-family: Georgia, serif;
+            font-style: italic;
+            font-size: 17px;
+        }
+
+        .cinema-divider {
+            display: block;
+            margin-top: 25px;
+            color: #e6a2b7;
+        }
+
+        /* VIDEO GRID */
+
+        .video-gallery {
+            max-width: 1050px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 35px;
+        }
+
+        .video-card {
+            background: rgba(255, 225, 235, 0.06);
+            border: 1px solid rgba(255, 200, 220, 0.18);
+            border-radius: 18px;
+            overflow: hidden;
+            text-align: left;
+            cursor: pointer;
+            transition: transform 0.4s ease,
+                border-color 0.4s ease,
+                box-shadow 0.4s ease;
+        }
+
+        .video-card:hover {
+            transform: translateY(-9px);
+            border-color: #e9a9bd;
+            box-shadow: 0 15px 40px rgba(235, 130, 165, 0.16);
+        }
+
+        .video-thumb {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 9 / 16;
+            overflow: hidden;
+            background: #35202d;
+        }
+
+        .video-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.6s ease;
+        }
+
+        .video-card:hover .video-thumb img {
+            transform: scale(1.06);
+        }
+
+        .play-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: rgba(255, 225, 235, 0.85);
+            color: #71374f;
+            font-size: 20px;
+            padding-left: 4px;
+            transition: 0.3s ease;
+        }
+
+        .video-card:hover .play-icon {
+            transform: translate(-50%, -50%) scale(1.13);
+            background: white;
+        }
+
+        .video-info {
+            padding: 20px;
+        }
+
+        .video-info h3 {
+            font-family: Georgia, serif;
+            font-weight: 400;
+            font-size: 21px;
+            color: #ffe0e9;
+            margin: 0 0 9px;
+        }
+
+        .video-info p {
+            color: #c9aab6;
+            font-size: 13px;
+            margin: 0;
+        }
+
+        /* CINEMATIC PLAYER */
+
+        .video-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(12, 5, 12, 0.96);
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+            backdrop-filter: blur(15px);
+        }
+
+        .video-modal.active {
+            display: flex;
+            animation: cinemaFade 0.4s ease;
+        }
+
+        @keyframes cinemaFade {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .video-player-container {
+            width: 100%;
+            max-width: 850px;
+            text-align: center;
+        }
+
+        .now-playing {
+            color: #d997ae;
+            letter-spacing: 4px;
+            font-size: 10px;
+        }
+
+        .video-player-container h2 {
+            font-family: Georgia, serif;
+            font-weight: 400;
+            font-size: clamp(23px, 4vw, 36px);
+            color: #ffe3eb;
+            margin: 15px 0 25px;
+        }
+
+        .video-player-container video {
+            width: auto;
+            height: auto;
+            max-width: 100%;
+            aspect-ratio: 9 /16;
+            object-fit: contain;
+            max-height: 72vh;
+            background: #000;
+            border-radius: 12px;
+            outline: none;
+        }
+
+        .player-footer {
+            color: #c9aab6;
+            font-family: Georgia, serif;
+            font-style: italic;
+            margin-top: 20px;
+        }
+
+        .close-video {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            background: none;
+            border: none;
+            color: #ffe0e9;
+            font-size: 42px;
+            cursor: pointer;
+        }
+
+        /* MOBILE RESPONSIVENESS */
+
+        @media (max-width: 650px) {
+
+            .little-cinema {
+                padding: 75px 6%;
+            }
+
+            .video-gallery {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 15px;
+            }
+
+            .video-info h3 {
+                font-size: 16px;
+            }
+
+            .video-info p {
+                font-size: 11px;
+            }
+
+            .video-info {
+                padding: 16px;
+            }
+
+            .video-modal {
+                padding: 15px;
+            }
+
+            .video-player-container video {
+                max-height: 65vh;
+            }
+
+            .close-video {
+                top: 8px;
+                right: 15px;
+            }
+        }
+
+        .video-info h3 {
+            font-size: 16px;
+        }
+
+        .video-info p {
+            font-size: 11px;
+        }
+
+        /* TWO SIDES, ONE STORY */
+
+        .pov-section {
+            padding: 100px 7%;
+            background: linear-gradient(145deg, #fff4f6, #f9e5eb);
+            color: #633e4b;
+            text-align: center;
+        }
+
+        .pov-heading {
+            margin-bottom: 60px;
+        }
+
+        .pov-eyebrow {
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            letter-spacing: 5px;
+            color: #bd8294;
+        }
+
+        .pov-heading h1 {
+            margin: 18px 0;
+            font-size: clamp(34px, 6vw, 58px);
+            font-weight: normal;
+            color: #9c526d;
+        }
+
+        .pov-heading h1 em {
+            font-style: italic;
+        }
+
+        .pov-subtitle {
+            color: #a77b89;
+            font-style: italic;
+            font-size: 16px;
+        }
+
+        .pov-divider {
+            display: block;
+            margin-top: 25px;
+            color: #bd8294;
+        }
+
+        .pov-container {
+            max-width: 1100px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 35px;
+        }
+
+        .pov-column {
+            padding: 30px;
+            border: 1px solid #e9c5d0;
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.55);
+            box-shadow: 0 10px 35px #a76d7d15;
+        }
+
+        .her-pov {
+            background: linear-gradient(160deg, #fff9fb, #fceaf0);
+        }
+
+        .my-pov {
+            background: linear-gradient(160deg, #fff7f4, #f9e9e5);
+        }
+
+        .pov-title {
+            margin-bottom: 30px;
+        }
+
+        .pov-title span {
+            display: inline-block;
+            font-family: Arial, sans-serif;
+            font-size: 10px;
+            letter-spacing: 3px;
+            color: #bd8294;
+        }
+
+        .pov-title h2 {
+            font-size: 30px;
+            font-weight: normal;
+            color: #9c526d;
+            margin: 10px 0;
+        }
+
+        .pov-title p {
+            font-style: italic;
+            font-size: 14px;
+            color: #a77b89;
+        }
+
+        .pov-gallery {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .pov-card {
+            background: white;
+            padding: 9px 9px 18px;
+            box-shadow: 0 7px 20px #a76d7d20;
+            transform: rotate(-1.5deg);
+            transition: 0.4s ease;
+        }
+
+        .pov-card:nth-child(even) {
+            transform: rotate(1.5deg);
+        }
+
+        .pov-card:hover {
+            transform: rotate(0) translateY(-7px);
+            box-shadow: 0 12px 25px #a76d7d35;
+        }
+
+        .pov-card img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 4 / 5;
+            object-fit: cover;
+        }
+
+        .pov-card p {
+            padding-top: 13px;
+            color: #956174;
+            font-size: 13px;
+            font-style: italic;
+        }
+
+        .pov-ending {
+            margin-top: 55px;
+            color: #a77b89;
+            font-size: 16px;
+            font-style: italic;
+        }
+
+        @media (max-width: 750px) {
+            .pov-section {
+                padding: 75px 5%;
+            }
+
+            .pov-container {
+                grid-template-columns: 1fr;
+                gap: 25px;
+            }
+
+            .pov-column {
+                padding: 22px 15px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .pov-gallery {
+                gap: 12px;
+            }
+
+            .pov-card {
+                padding: 6px 6px 14px;
+            }
+
+            .pov-card p {
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEART INTRO -->
+    <div class="heart-intro" id="heartIntro">
+        <div class="heart-title">Every little moment, a piece of us ♡</div>
+        <div class="heart-grid" id="heartGrid"></div>
+    </div>
+
+    <header>
+        <p class="eyebrow">A COLLECTION OF LITTLE MOMENTS</p>
+        <h1>Our Memory Wall ♡</h1>
+        <p class="subtitle">Tu Pass Hey Mera pass hein Jaisey....</p>
+    </header>
+
+    <!-- POLAROID PHOTO WALL -->
+
+    <!-- POLAROID PHOTO WALL -->
+    <main class="memory-wall">
+
+        <div class="polaroid" style="--rotation: -3deg" onclick="openPhoto(this)">
+            <img src="images/uandme4.jpeg" alt="Our memory">
+            <p>A moment to remember ♡</p>
+        </div>
+
+        <div class="polaroid" style="--rotation: 2deg" onclick="openPhoto(this)">
+            <img src="images/bathroom.jpeg" alt="Our memory">
+            <p>My favourite little moment</p>
+        </div>
+
+        <div class="polaroid" style="--rotation: -2deg" onclick="openPhoto(this)">
+            <img src="images/uandme.jpeg" alt="Our memory">
+            <p>Forever in my heart</p>
+        </div>
+
+        <div class="polaroid" style="--rotation: 3deg" onclick="openPhoto(this)">
+            <img src="images/uandme1.jpeg" alt="Our memory">
+            <p>One for the memories</p>
+        </div>
+
+        <div class="polaroid" style="--rotation: -2deg" onclick="openPhoto(this)">
+            <img src="images/uandme2.jpeg" alt="Our memory">
+            <p>Little things, big feelings</p>
+        </div>
+
+        <div class="polaroid" style="--rotation: 2deg" onclick="openPhoto(this)">
+            <img src="images/uandme3.jpeg" alt="Our memory">
+            <p>And many more to come ♡</p>
+        </div>
+
+    </main>
+
+
+    <!-- OUR LITTLE CINEMA -->
+
+    <section class="little-cinema" id="littleCinema">
+
+        <div class="cinema-heading">
+
+            <p class="cinema-eyebrow">OUR MEMORIES • OUR STORY</p>
+
+            <h1>My Edits <em>for you</em></h1>
+
+            <p class="cinema-subtitle">
+                hehehe appreciate the editor reyyy...
+            </p>
+
+            <span class="cinema-divider">♡ ─── ♡</span>
+
+        </div>
+
+
+        <div class="video-gallery">
+
+            <div class="video-card" onclick="openVideo('videos/myedits1.mp4', 'The First Edit for u')">
+
+                <div class="video-thumb">
+                    <img src="images/uandme.jpeg" alt="Video memory">
+                    <span class="play-icon">▶</span>
+                </div>
+
+                <div class="video-info">
+                    <h3>The First Edit for u</h3>
+                    <p>look how thin were we.. ♡</p>
+                </div>
+
+            </div>
+
+
+            <div class="video-card" onclick="openVideo('videos/myedits.mp4', 'As Long as ur my GUGU')">
+
+                <div class="video-thumb">
+                    <img src="images/uandme1.jpeg" alt="Video memory">
+                    <span class="play-icon">▶</span>
+                </div>
+
+                <div class="video-info">
+                    <h3>As Long as ur My GUGU</h3>
+                    <p>Ur never Gng Through Alone ♡</p>
+                </div>
+
+            </div>
+
+
+            <div class="video-card" onclick="openVideo('videos/myedits7.mp4', 'Paya Mein Neh Tujey..')">
+
+                <div class="video-thumb">
+                    <img src="images/uandme2.jpeg" alt="Video memory">
+                    <span class="play-icon">▶</span>
+                </div>
+
+                <div class="video-info">
+                    <h3>Paya Mein Neh Tujey..</h3>
+                    <p>I got u girl , clock it !! ♡</p>
+                </div>
+
+            </div>
+
+
+            <div class="video-card" onclick="openVideo('videos/myedits2.mp4', 'The Naughty Girl')">
+
+                <div class="video-thumb">
+                    <img src="images/calls2.jpg" alt="Video memory">
+                    <span class="play-icon">▶</span>
+                </div>
+                <div class="video-info">
+                    <h3>The NAUGHTY GIRL</h3>
+                    <p>You can Always Count on me ♡</p>
+                </div>
+
+            </div>
+            <div class="video-card" onclick="openVideo('videos/myedits3.mp4', 'Ek Teri Yaari..Ka')">
+
+                <div class="video-thumb">
+                    <img src="images/heart.JPG" alt="Video memory">
+                    <span class="play-icon">▶</span>
+                </div>
+
+                <div class="video-info">
+                    <h3>Ek Teri Yaari..kaa</h3>
+                    <p>Hakdaru hun Main.Teri Yarri huin meh ♡</p>
+                </div>
+
+            </div>
+            <div class="video-card" onclick="openVideo('videos/myedits6.mp4', 'Finally Ur Enagaged')">
+
+                <div class="video-thumb">
+                    <img src="images/enagement.jpg" alt="Video memory">
+                    <span class="play-icon">▶</span>
+                </div>
+
+                <div class="video-info">
+                    <h3>Finally ur Enagaged</h3>
+                    <p>Congo gugu ! Forever in these moments ♡</p>
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </section>
+
+
+    <!-- CINEMATIC VIDEO PLAYER -->
+
+    <div class="video-modal" id="videoModal">
+
+        <button class="close-video" onclick="closeVideo()">×</button>
+
+        <div class="video-player-container">
+
+            <p class="now-playing">A MEMORY, JUST FOR YOU ♡</p>
+
+            <h2 id="videoTitle">A Little Piece of Us</h2>
+
+            <video id="mainVideo" controls playsinline preload="metadata">
+            </video>
+
+            <p class="player-footer">
+                Every moment has a little piece of my heart.
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- TWO SIDES, ONE STORY -->
+
+    <section class="pov-section" id="povSection">
+
+        <div class="pov-heading">
+            <p class="pov-eyebrow">TWO HEARTS • ONE STORY</p>
+            <h1>Two Sides, <em>One Story</em> ♡</h1>
+            <p class="pov-subtitle">
+                The same little world, seen through two different hearts.
+            </p>
+            <span class="pov-divider">♡ ─── ♡</span>
+        </div>
+
+        <div class="pov-container">
+
+            <!-- HER POV -->
+
+            <div class="pov-column her-pov">
+
+                <div class="pov-title">
+                    <h2>Ur POV ♡</h2>
+                    <p>The way you remembers us...</p>
+                </div>
+
+                <div class="pov-gallery">
+
+                    <div class="pov-card">
+                        <img src="images/urpov2.jpg" alt="Her perspective memory">
+                    </div>
+
+                    <div class="pov-card">
+                        <img src="images/urpov4.jpeg" alt="Her perspective memory">
+                    </div>
+                    <div class="pov-card">
+                        <img src="images/urpov10.jpeg" alt="Her perspective memory">
+                    </div>
+                    <div class="pov-card">
+                        <img src="images/mirrorselfie.JPG" alt="Her perspective memory">
+                    </div>
+                    <div class="pov-card">
+                        <img src="images/urpov.JPG" alt="Her perspective memory">
+                    </div>
+                    <div class="pov-card">
+                        <img src="images/urpov1.JPG" alt="Her perspective memory">
+                    </div>
+
+
+                </div>
+
+            </div>
+            <div class="pov-column my-pov">
+
+                <div class="pov-title">
+                    <h2>My POV ♡</h2>
+                    <p>The way I remember us...</p>
+                </div>
+
+                <div class="pov-gallery">
+
+                    <div class="pov-card">
+                        <img src="images/calls2.jpg" alt="My perspective memory">
+                    </div>
+
+                    <div class="pov-card">
+                        <img src="images/aboard.jpg" alt="My perspective memory">
+
+                    </div>
+                    <div class="pov-card">
+                        <img src="images/heart.JPG" alt="My perspective memory">
+
+                    </div>
+                    <div class="pov-card">
+                        <img src="images/u7.jpeg" alt="My perspective memory">
+
+                    </div>
+                    <div class="pov-card">
+                        <img src="images/selfie13.jpeg" alt="My perspective memory">
+
+                    </div>
+                    <div class="pov-card">
+                        <img src="images/u4.jpeg" alt="My perspective memory">
+
+                    </div>
+
+
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <p class="pov-ending">
+            Different perspectives, but the same beautiful story. ♡
+        </p>
+
+    </section>
+
+    <a href="index.html" class="back-link">← Back to Our Little World</a>
+
+    <!-- PHOTO POPUP -->
+    <div class="photo-modal" id="photoModal" onclick="closePhoto()">
+        <button class="close-modal" aria-label="Close" onclick="closePhoto()">×</button>
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <img id="modalImage" src="" alt="Enlarged memory">
+            <p id="modalCaption"></p>
+        </div>
+    </div>
+
+
+    <script>
+        // HEART SHAPE POSITIONS
+        // Each pair represents a row and column in a 7 x 7 grid.
+
+        const heartPositions = [
+            [0, 1], [0, 2], [0, 4], [0, 5],
+            [1, 0], [1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6],
+            [2, 0], [2, 1], [2, 2], [2, 3], [2, 4], [2, 5], [2, 6],
+            [3, 1], [3, 2], [3, 3], [3, 4], [3, 5],
+            [4, 2], [4, 3], [4, 4],
+            [5, 3]
+        ];
+
+        // Use your own photo filenames here.
+        // Add or remove filenames as needed.
+
+        const photos = [
+            "images/freshers.jpg",
+            "images/firstselfie.jpg",
+            "images/headonhead.jpg",
+            "images/uandme.jpeg",
+            "images/uandme1.jpeg",
+            "images/urpov.jpeg",
+            "images/urpov1.JPG",
+            "images/selfie5.jpg",
+            "images/selfie5.jpeg",
+            "images/selfie3.jpg",
+            "images/hug.jpg",
+            "images/firstoutdate.jpeg",
+            "images/heart.JPG",
+            "images/selfie1.JPG",
+            "images/selfie2.JPG",
+            "images/bathroomselfie.jpg",
+            "images/exhibition1.jpg",
+            "images/firstselfie00.jpeg",
+            "images/mirrorselfie.JPG",
+            "images/mirrorselfie2.JPG",
+            "images/park.JPG",
+            "images/selfie12.jpeg",
+            "images/selfie7.jpeg",
+            "images/selfie8.jpeg",
+            "images/selfie13.jpeg",
+            "images/selfie6.jpeg",
+
+
+        ];
+
+        const heartGrid = document.getElementById("heartGrid");
+
+        heartPositions.forEach((position, index) => {
+            const img = document.createElement("img");
+
+            img.src = photos[index];
+
+            img.onerror = function () {
+                this.style.visibility = "hidden";
+            };
+            img.alt = "A special memory";
+            img.className = "heart-photo";
+
+            img.style.gridRow = position[0] + 1;
+            img.style.gridColumn = position[1] + 1;
+            img.style.animationDelay = (index * 0.12) + "s";
+
+            heartGrid.appendChild(img);
+        });
+
+        // Wait until every photo has appeared.
+        const animationDuration =
+            (heartPositions.length - 1) * 120 + 650;
+
+        // Keep the completed heart visible for 5 minutes.
+
+        setTimeout(() => {
+            document.getElementById("heartIntro").classList.add("hide");
+        }, animationDuration + 8000);
+
+        // OPEN PHOTO
+
+        function openPhoto(card) {
+            const img = card.querySelector("img");
+            const caption = card.querySelector("p");
+
+            document.getElementById("modalImage").src = img.src;
+            document.getElementById("modalCaption").textContent =
+                caption.textContent;
+
+            document.getElementById("photoModal").classList.add("show");
+        }
+
+        // CLOSE PHOTO
+
+        function closePhoto() {
+            document.getElementById("photoModal").classList.remove("show");
+        }
+
+        // Close popup with Escape key.
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") {
+                closePhoto();
+            }
+        });
+        function createHeart() {
+
+            const heart = document.createElement("span");
+
+            heart.className = "floating-heart";
+            heart.textContent = "♡";
+
+            heart.style.left = Math.random() * 100 + "vw";
+
+            heart.style.fontSize =
+                (14 + Math.random() * 15) + "px";
+
+            heart.style.animationDuration =
+                (7 + Math.random() * 5) + "s";
+
+            document.getElementById("heartIntro").appendChild(heart);
+
+            setTimeout(() => {
+                heart.remove();
+            }, 13000);
+
+        }
+
+        setInterval(createHeart, 700);
+
+        const videoModal = document.getElementById("videoModal");
+        const mainVideo = document.getElementById("mainVideo");
+        const videoTitle = document.getElementById("videoTitle");
+
+        function openVideo(videoSource, title) {
+
+            videoTitle.textContent = title;
+
+            mainVideo.src = videoSource;
+
+            videoModal.classList.add("active");
+
+            document.body.style.overflow = "hidden";
+
+            mainVideo.load();
+
+            mainVideo.play().catch(() => {
+                // If autoplay is blocked, she can press play manually.
+            });
+        }
+
+        function closeVideo() {
+
+            mainVideo.pause();
+
+            mainVideo.removeAttribute("src");
+
+            mainVideo.load();
+
+            videoModal.classList.remove("active");
+
+            document.body.style.overflow = "";
+        }
+
+        // Close when clicking outside the player
+
+        videoModal.addEventListener("click", function (event) {
+
+            if (event.target === videoModal) {
+                closeVideo();
+            }
+
+        });
+
+        // Close using Escape key
+
+        document.addEventListener("keydown", function (event) {
+
+            if (event.key === "Escape") {
+                closeVideo();
+            }
+
+        });
+
+    </script>
+
+</body>
+
+</html>
